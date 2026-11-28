@@ -10,8 +10,9 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout,
     QTreeWidgetItem, QMessageBox, QProgressBar, QPlainTextEdit, QInputDialog, QDialog, QDialogButtonBox, QCheckBox)
 from .core import Game, discover, backup, inspect_backup
 from .restore import backup_games, prepare_restore, prepare_undo, execute_restore, plain_path
-from .onedrive import run_cloud
+from .onedrive import run_cloud, connect_cloud, is_connected, disconnect_cloud
 from .covers import CoverLoader, cover_app_id, valid_app_id
+from .settings import SettingsDialog
 
 PROJECT = Path(__file__).resolve().parent.parent
 
@@ -101,6 +102,13 @@ class Window(QMainWindow):
         self.assign_cover_button = QPushButton('Cover zuordnen'); self.assign_cover_button.clicked.connect(self.assign_cover); bar.addWidget(self.assign_cover_button)
         bar.addStretch()
         self.search = QLineEdit(); self.search.setPlaceholderText('Spiele filtern …'); self.search.textChanged.connect(self.filter); layout.addWidget(self.search)
+        settings_bar = QHBoxLayout()
+        layout.addLayout(settings_bar)
+        self.settings_button = QPushButton('Einstellungen')
+        self.settings_button.clicked.connect(self.open_settings)
+        settings_bar.addWidget(self.settings_button, 1)
+        help_text = QLabel('Tipps & Tricks? | Hilfe')
+        settings_bar.addWidget(help_text)
         self.tree = QTreeWidget(); self.tree.setHeaderLabels(['Spiel / Spielstandordner', 'Status'])
         self.tree.setIconSize(QSize(56, 84))
         self.tree.itemClicked.connect(self.open_clicked_source)
@@ -129,6 +137,13 @@ class Window(QMainWindow):
         self.log = QPlainTextEdit(); self.log.setReadOnly(True); self.log.setMaximumHeight(165); layout.addWidget(self.log)
         footer = QLabel('Version 0.1 · Sichern liest Originale nur. Wiederherstellen ändert sie nach Bestätigung. Duplikatprüfung löscht nichts.')
         footer.setWordWrap(True); layout.addWidget(footer)
+        
+        # Menü-Verknüpfungen für Settings
+        self.settings_button.setStyleSheet('font-weight: bold; padding-right: 8px;')
+        help_text.setText('''Settings (Strg+,) | OneDrive-Einstellungen | 
+Cover-Cache verwalten | Manuelle Ordner'''
+)
+        help_text.setWordWrap(True)
 
     def dismiss_first_start(self):
         # Dismiss immediately, even if remembering the choice fails.
@@ -139,8 +154,16 @@ class Window(QMainWindow):
         except OSError:
             self.log.appendPlainText('Der Hinweis wurde geschlossen, konnte aber nicht dauerhaft ausgeblendet werden.')
 
+    def open_settings(self):
+        """Einstellungen-Dialog öffnen."""
+        dialog = SettingsDialog(str(self.config), self)
+        if dialog.exec() == QDialog.DialogCode.Accepted:
+            # Nach Zurücksetzen der Einstellungen neu scannen
+            if len(dialog.manual_sources) != 0:  # Hat sich geändert
+                self.scan()
+
     def busy(self, value):
-        for widget in (self.cloud_connect,self.cloud_upload,self.cloud_download,self.cloud_disconnect,self.restore_button,self.undo_button,self.scan_button,self.manual_button,self.backup_button,self.verify_button,self.browse_button,self.assign_cover_button,self.destination,self.tree):
+        for widget in (self.cloud_connect,self.cloud_upload,self.cloud_download,self.cloud_disconnect,self.restore_button,self.undo_button,self.scan_button,self.manual_button,self.backup_button,self.verify_button,self.browse_button,self.assign_cover_button,self.destination,self.tree,self.settings_button):
             widget.setEnabled(not value)
         self.progress.setRange(0,0 if value else 1)
         if not value: self.progress.setValue(1); self.cloud_abort.setEnabled(False)

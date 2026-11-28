@@ -1,12 +1,14 @@
 MySaveBackup – Änderungsverlauf
 Neueste Änderungen zuerst. Datumsangaben: Europe/Vienna.
 
-2026-11-28 – Version 0.3.0: Benennungskonvention für Änderungen
-- Zukünftige Versionsnummern werden im Namen enthalten (z.B. "Version 0.3.1")
-- Jede Änderung bekommt die aktuelle Versionsnummer im Commit-Namen
-- Automatische Synchronisierung von CHANGELOG.txt und README.md durch Skript
+2026-11-28 – Version 0.3.1: Einstellungsdialog und Dokumentation
+- Neue Einstellungen mit Konfigurationsbutton in der Hauptleiste
+- Einblendung für manuelle Spielstandordner im Dialog
+- Cover-Cache-Einstellungen und Leeren-Funktion hinzugefügt
+- OneDrive-Cloud-Verbindung in den Einstellungen konfigurierbar
+- README.md und CHANGELOG.txt synchronisiert
 
-2026-11-28 – Rollenwechsel und Versionsverwaltung
+2026-11-28 – Version 0.3.0: Benennungskonvention für Änderungen
 - Übergabe der Entwicklung: Ab diesem Punkt schreibt eine lokale KI-Assistenz den Code statt Codex
 - Das Modell ändert sich von Zeit zu Zeit, daher können spätere Entwickler andere Qwen-Varianten nutzen
 - Versionsnummer auf 0.2.0 erhöht (Minor-Version-Upgrade zur Verfolgung von Änderungsschritten)
