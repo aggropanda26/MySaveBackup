@@ -58,6 +58,16 @@ Quellen: [MSAL-Anmeldung](https://learn.microsoft.com/en-us/entra/msal/python/ge
 
 ## Für deinen Benutzer installieren
 
+Uploads erfolgen in Abschnitten mit Fortschrittsanzeige. Vorübergehende Netzwerk-/Serverfehler werden begrenzt erneut versucht. **Transfer abbrechen** beendet den Vorgang zwischen Dateiblöcken bzw. nach einer laufenden Netzwerkanfrage. Nach einem endgültigen Fehler den Upload erneut starten; eine Wiederaufnahme nach App-Neustart wird noch nicht unterstützt. Ein Fehler während der letzten Serverantwort kann trotz Fehlermeldung bereits einen fertigen Cloud-Eintrag hinterlassen; vor einem erneuten Versuch die Cloud-Liste prüfen. Erfolgreiche Uploads werden anhand der OneDrive-Abschlussantwort und Archivgröße bestätigt; eine vollständige Rückleseprüfung erfolgt beim Download.
+
+Limit dieser Version: höchstens 20 GiB Archivgröße und 20 GiB entpackte Daten, maximal 99.999 Spielstanddateien. Packen und Download benötigen zusätzlichen lokalen Speicher. Lokale Backups bleiben bei Cloud-Fehlern erhalten. Temporäre Archive werden nach Abschluss oder behandelten Fehlern entfernt; nach einem Prozess-/Systemabsturz können temporäre Dateien zurückbleiben.
+
+Entwicklerkonfiguration: Client-ID `3aa3a3de-809e-48ac-8bb3-b6b44d618607`, Kontotyp persönliche Microsoft-Konten, Desktop-Umleitungsadresse `http://localhost`, delegierte Graph-Berechtigungen wie oben. Automatisierte Cloud-Tests simulieren Microsoft-Antworten. Am 27.11.2026 wurden Upload, Auflistung und Download mit SHA-256-Prüfung zusätzlich mit einem echten persönlichen OneDrive-Konto und künstlichen Testdaten erfolgreich geprüft.
+
+Quellen: [MSAL-Anmeldung](https://learn.microsoft.com/en-us/entra/msal/python/getting-started/acquiring-tokens), [OneDrive-App-Ordner](https://learn.microsoft.com/graph/onedrive-sharepoint-appfolder), [Upload-Sitzungen](https://learn.microsoft.com/en-us/graph/api/driveitem-createuploadsession?view=graph-rest-1.0).
+
+## Für deinen Benutzer installieren
+
 Im Projektordner ausführen:
 
 ```bash
@@ -247,9 +257,7 @@ Neueste Änderungen zuerst. Datumsangaben: Europe/Vienna.
 - Verknüpfungen zu Originalordnern und eine reine Duplikatvorschau ergänzt.
 - Originalspielstände werden beim Sichern nur gelesen. Automatische Bereinigung und Wiederherstellung sind noch nicht enthalten.
 
-2026-11-28 – Version 0.3.0: Benennungskonvention für Änderungen
-- Zukünftige Versionsnummern werden im Namen enthalten (z.B. "Version 0.3.1")
-- Jede Änderung bekommt die aktuelle Versionsnummer im Commit-Namen
-- Automatische Synchronisierung von CHANGELOG.txt und README.md durch Skript
+
 ```
+<!-- CHANGELOG:END -->
 <!-- CHANGELOG:END -->
