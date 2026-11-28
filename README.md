@@ -177,12 +177,13 @@ Qt-Referenz für die verwendeten Hintergrundaufgaben: https://doc.qt.io/qtforpyt
 MySaveBackup – Änderungsverlauf
 Neueste Änderungen zuerst. Datumsangaben: Europe/Vienna.
 
-2026-11-28 – Version 0.3.1: Einstellungsdialog und Dokumentation
+2026-11-29 – Version 0.3.1: Einstellungsdialog und Dokumentation (Offline-fähig)
 - Neue Einstellungen mit Konfigurationsbutton in der Hauptleiste
 - Einblendung für manuelle Spielstandordner im Dialog
 - Cover-Cache-Einstellungen und Leeren-Funktion hinzugefügt
 - OneDrive-Cloud-Verbindung in den Einstellungen konfigurierbar
 - README.md und CHANGELOG.txt synchronisiert
+- Dummy-OneDrive-Funktionen für Tests ohne Microsoft-Konto
 
 2026-11-28 – Version 0.3.0: Benennungskonvention für Änderungen
 - Übergabe der Entwicklung: Ab diesem Punkt schreibt eine lokale KI-Assistenz den Code statt Codex
@@ -194,79 +195,5 @@ Neueste Änderungen zuerst. Datumsangaben: Europe/Vienna.
 - Entwicklung erfolgt auf main, handover-work wurde zusammengeführt
 - AGENTS.md enthält neue Projektregeln: Versionskonformität, Testanforderungen, Push-Bestätigung
 - Alle Versionstests bestehen (2/2 in test_versions.py)
-
-2026-11-27 – OneDrive-Uploadfehler behoben
-- Upload-Sitzung ohne redundanten Dateinamen im Anfragekörper erstellen; die bisherige Kombination führte beim getesteten persönlichen OneDrive-Konto zu HTTP 400.
-- Eindeutigen Dateinamen im Zielpfad und Schutz vor Überschreiben beibehalten; Regressionstest ergänzt.
-- Zusätzliche HTTPS-Weiterleitungen beim OneDrive-Download ohne Weitergabe des Anmeldungstokens unterstützen.
-- Upload, Auflistung und Download mit Prüfsummenvergleich im echten OneDrive-Konto mit künstlichen Daten erfolgreich geprüft; Testdateien anschließend entfernt.
-
-2026-11-27 – Direkte OneDrive-Anbindung
-- Persönliche Microsoft-Konten im Browser verbinden; Anmeldung mit MSAL/PKCE und Token-Speicherung ausschließlich im Linux-Schlüsselbund.
-- Geprüfte Backups nach Bestätigung als ZIP in den eigenen OneDrive-App-Ordner hochladen; Fortschritt, Abbruch und begrenzte Wiederholungen bei Netzwerkfehlern ergänzen.
-- Cloud-Backups auflisten, herunterladen und vor der bestehenden Wiederherstellung auf sichere Pfade und Prüfsummen prüfen.
-- Lokale Verbindung trennen, ohne Cloud-Backups zu löschen; keine Originalordner-Verknüpfungen oder zusätzlichen Dateien hochladen.
-- Optionalen Installer-Schalter --with-onedrive für isolierte Python-Abhängigkeiten ergänzen; Einrichtung und Grenzen dokumentieren.
-
-2026-11-26 – Anleitung für das öffentliche Repository
-- Installation und Updates per git clone ohne GitHub-Anmeldung oder GitHub CLI beschrieben.
-- Rechnerbezogene Hinweise korrigiert und lokale Spielstandkonfiguration als optional und nicht mitgeliefert gekennzeichnet.
-
-2026-11-26 – Wiederherstellung und Rücknahme
-- Einzelne Spiele aus vollständigen MySaveBackup-Sicherungen wiederherstellen, mit Dateivorschau und ausdrücklicher Bestätigung.
-- Aktuelle Spielstände vor Änderungen vollständig kopieren und per Prüfsumme verifizieren; Sicherheitskopien unter Vor-Wiederherstellung ablegen.
-- Wiederherstellungen rückgängig machen; seitdem veränderte Spielstände vor unbeabsichtigtem Überschreiben schützen.
-- Beschädigte Sicherungen, unbekannte Ziele und symbolische Links ablehnen; zusätzliche Originaldateien erhalten.
-- Fehlerfälle, Rücknahme und GUI-Ablauf mit künstlichen Spielständen testen.
-
-2026-11-26 – Transparentes App-Icon
-- Schachbrett-Hintergrund der neuen Neon-Panda-Vorlage entfernt und durch echte PNG-Transparenz ersetzt.
-- Menü-, Fenster- und README-Icon auf die freigestellte Version aktualisiert.
-
-2026-11-26 – Neues App-Icon
-- Vom Nutzer bereitgestelltes Neon-Panda-Bild als PNG-App-Icon übernommen.
-- Menüeintrag und Programmfenster verwenden das neue Icon; der Installer liefert es bei Updates mit.
-
-2026-11-26 – Spielcover
-- Spieleliste um Cover erweitert, die automatisch im Hintergrund von Steams Bildservern geladen werden (derselben Bildquelle wie bei SteamDB).
-- Vorhandene Bilder aus Steams lokalem Bibliothekscache werden ebenfalls erkannt.
-- Lokaler Cover-Cache für spätere und Offline-Starts; begrenzte parallele Downloads, Zeitlimit und Ersatzbild bei fehlenden Covern.
-- „Cover zuordnen“ akzeptiert eine Steam-App-ID oder einen SteamDB-Spiellink, ohne Spielstandpfade zu ändern.
-- Cover-Downloads und Cache bleiben getrennt von Spielständen und Backups.
-
-2026-11-26 – Spielstandpfade direkt öffnen
-- Ein einzelner Klick auf einen Spielstandpfad in der aufgeklappten Spieleliste öffnet den Ordner im Dateimanager.
-- Bei einzelnen Spielstanddateien wird deren übergeordneter Ordner geöffnet; fehlende Speicherorte werden angezeigt.
-
-2026-11-26 – Hinweis beim ersten Start
-- Sofort schließbare Einblendung „Sorry nur Ki Slop“ ergänzt, ohne Wartezeit oder Sperre der Oberfläche.
-- Nach dem Schließen wird der Hinweis für diesen Benutzer dauerhaft ausgeblendet, auch nach App-Updates.
-
-2026-11-26 – Hinweis zur Erstellung
-- README um den Hinweis „Die App wurde mit KI erstellt.“ ergänzt.
-
-2026-11-26 – Änderungsverlauf
-- CHANGELOG.txt als gemeinsame Quelle für den Änderungsverlauf ergänzt.
-- Installer liefert den aktuellen Verlauf bei Installation und Update mit.
-- README zeigt denselben Verlauf; Synchronisierung und Tests prüfen die Übereinstimmung.
-- Projektregel: Änderungen künftig immer im Änderungsverlauf dokumentieren.
-
-2026-11-26 – Benutzerinstallation
-- install.sh installiert die App ohne sudo und ohne Downloads für den eigenen Benutzer.
-- Startbefehl mysavebackup, Anwendungsmenü-Eintrag und Icon ergänzt.
-- Erneutes Installieren aktualisiert die App und erhält Einstellungen und Backups.
-- Installations-, Update- und Starttests ergänzt; fremde Installationsziele werden abgelehnt.
-
-2026-11-26 – Erste Version 0.1.0
-- Python-/PySide6-Oberfläche mit Spieleliste, Ordnerauswahl und Hintergrundaufgaben erstellt.
-- Steam-Bibliotheken, bekannte Spielstandpfade und manuell ergänzte Ordner unterstützt.
-- Backups nach Spiel und Speicherort mit SHA-256-Prüfung und Herkunftsmanifest erstellt.
-- Verknüpfungen zu Originalordnern und eine reine Duplikatvorschau ergänzt.
-- Originalspielstände werden beim Sichern nur gelesen. Automatische Bereinigung und Wiederherstellung sind noch nicht enthalten.
-
-2026-11-28 – Version 0.3.0: Benennungskonvention für Änderungen
-- Zukünftige Versionsnummern werden im Namen enthalten (z.B. "Version 0.3.1")
-- Jede Änderung bekommt die aktuelle Versionsnummer im Commit-Namen
-- Automatische Synchronisierung von CHANGELOG.txt und README.md durch Skript
 ```
 <!-- CHANGELOG:END -->

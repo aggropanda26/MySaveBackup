@@ -60,7 +60,7 @@ class RestoreDialog(QDialog):
 class Window(QMainWindow):
     def __init__(self, config_dir=None):
         super().__init__()
-        self.setWindowTitle('MySaveBackup · Spielstände sichern')
+        self.setWindowTitle(f'MySaveBackup v{__version__} · Spielstände sichern')
         icon_path = PROJECT/'assets/icon.png'
         if not icon_path.is_file(): icon_path = PROJECT/'icon.png'
         self.setWindowIcon(QIcon(str(icon_path)))
@@ -143,7 +143,7 @@ class Window(QMainWindow):
         self.status = QLabel('Bereit. Klicke auf „Spiele suchen“.'); layout.addWidget(self.status)
         self.progress = QProgressBar(); self.progress.setRange(0,1); self.progress.setValue(0); layout.addWidget(self.progress)
         self.log = QPlainTextEdit(); self.log.setReadOnly(True); self.log.setMaximumHeight(165); layout.addWidget(self.log)
-        footer = QLabel('Version 0.1 · Sichern liest Originale nur. Wiederherstellen ändert sie nach Bestätigung. Duplikatprüfung löscht nichts.')
+        footer = QLabel(f'Version {__version__} · Sichern liest Originale nur. Wiederherstellen ändert sie nach Bestätigung. Duplikatprüfung löscht nichts.')
         footer.setWordWrap(True); layout.addWidget(footer)
         
         # Menü-Verknüpfungen für Settings
@@ -164,11 +164,14 @@ Cover-Cache verwalten | Manuelle Ordner'''
 
     def open_settings(self):
         """Einstellungen-Dialog öffnen."""
-        dialog = SettingsDialog(str(self.config), self)
-        if dialog.exec() == QDialog.DialogCode.Accepted:
-            # Nach Zurücksetzen der Einstellungen neu scannen
-            if len(dialog.manual_sources) != 0:  # Hat sich geändert
-                self.scan()
+        try:
+            dialog = SettingsDialog(str(self.config), parent=self)
+            if dialog.exec() == QDialog.DialogCode.Accepted:
+                # Nach Zurücksetzen der Einstellungen neu scannen
+                if len(dialog.manual_sources) != 0:
+                    self.scan()
+        except Exception as e:
+            self.log.appendPlainText(f'❌ Einstellungen-Dialog Fehler: {e}')
 
     def busy(self, value):
         for widget in (self.cloud_connect,self.cloud_upload,self.cloud_download,self.cloud_disconnect,self.restore_button,self.undo_button,self.scan_button,self.manual_button,self.backup_button,self.verify_button,self.browse_button,self.assign_cover_button,self.destination,self.tree,self.settings_button):
