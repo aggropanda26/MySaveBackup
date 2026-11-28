@@ -103,7 +103,8 @@ class SettingsDialog(QDialog):
         browse_cache_btn.clicked.connect(lambda: self._select_folder(cache_dir_input))
         
         cover_layout.addWidget(QLabel('Cover-Cache-Ordner:'))
-        cache_row = QHBoxLayout([cache_dir_input, browse_cache_btn], 1)
+        cache_row = QHBoxLayout()
+        cache_row.addWidget(cache_dir_input, 1)
         cache_row.addWidget(browse_cache_btn)
         cover_layout.addLayout(cache_row)
         
