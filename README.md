@@ -167,6 +167,10 @@ Qt-Referenz für die verwendeten Hintergrundaufgaben: https://doc.qt.io/qtforpyt
 MySaveBackup – Änderungsverlauf
 Neueste Änderungen zuerst. Datumsangaben: Europe/Vienna.
 
+2026-11-28 – Versionsverwaltung und CHANGELOG-Erweiterung
+- Versionsnummer auf 0.2.0 erhöht (Minor-Version-Upgrade zur Verfolgung von Änderungsschritten)
+- CHANGELOG um Eintrag für die neue Version erweitert; automatische Synchronisierung mit README vorbereitet
+
 2026-11-27 – OneDrive-Uploadfehler behoben
 - Upload-Sitzung ohne redundanten Dateinamen im Anfragekörper erstellen; die bisherige Kombination führte beim getesteten persönlichen OneDrive-Konto zu HTTP 400.
 - Eindeutigen Dateinamen im Zielpfad und Schutz vor Überschreiben beibehalten; Regressionstest ergänzt.
