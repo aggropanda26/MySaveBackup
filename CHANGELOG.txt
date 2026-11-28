@@ -1,9 +1,11 @@
 MySaveBackup – Änderungsverlauf
 Neueste Änderungen zuerst. Datumsangaben: Europe/Vienna.
 
-2026-11-28 – Versionsverwaltung und CHANGELOG-Erweiterung
+2026-11-28 – Rollenwechsel und Versionsverwaltung
+- Übergabe der Entwicklung: Ab diesem Punkt schreibt eine lokale KI-Assistenz den Code statt Codex
+- Das Modell ändert sich von Zeit zu Zeit, daher können spätere Entwickler andere Qwen-Varianten nutzen
 - Versionsnummer auf 0.2.0 erhöht (Minor-Version-Upgrade zur Verfolgung von Änderungsschritten)
-- CHANGELOG um Eintrag für die neue Version erweitert; automatische Synchronisierung mit README vorbereitet
+- CHANGELOG.txt ist die gemeinsame Quelle für Änderungsverlauf; README wird synchronisiert
 
 2026-11-27 – OneDrive-Uploadfehler behoben
 - Upload-Sitzung ohne redundanten Dateinamen im Anfragekörper erstellen; die bisherige Kombination führte beim getesteten persönlichen OneDrive-Konto zu HTTP 400.
