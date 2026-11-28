@@ -366,13 +366,11 @@ class SettingsDialog(QDialog):
                     json.dump([], f)
             except Exception as e:
                 QMessageBox.critical(self, 'Fehler', f'Konnte Config nicht schreiben:\n{e}')
-        else:
-            # Nutzer hat abgebrochen - nichts tun
-            pass
         
-    except Exception as e:
-        QMessageBox.critical(self, 'Fehler beim Zurücksetzen', str(e))
+        # Nutzer kann auch einfach schließen ohne Reset - nichts zu tun
 
+
+def main():
 
 def main():
     """Debug-Einstellungen-Dialog (außerhalb der App)."""
