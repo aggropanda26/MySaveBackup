@@ -4,7 +4,7 @@ from pathlib import Path
 import json
 from PySide6.QtCore import Qt, QStandardPaths
 from PySide6.QtGui import QFont, QAction, QKeySequence
-from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel, 
+from PySide6.QtWidgets import (QDialog, QWidget, QVBoxLayout, QHBoxLayout, QLabel, 
                                QLineEdit, QPushButton, QCheckBox, QListWidget,
                                QListWidgetItem, QGroupBox, QScrollArea, QMessageBox)
 
