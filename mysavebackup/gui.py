@@ -91,68 +91,419 @@ class Window(QMainWindow):
         painter = QPainter(placeholder); painter.setPen(QColor('#b8c9e0'))
         painter.drawText(placeholder.rect(), Qt.AlignmentFlag.AlignCenter, 'Kein\nCover'); painter.end()
         self.cover_placeholder = QIcon(placeholder)
-        body = QWidget(); self.setCentralWidget(body); layout = QVBoxLayout(body)
-        title = QLabel('MySaveBackup'); title.setStyleSheet('font-size: 28px; font-weight: 700;')
-        layout.addWidget(title)
-        layout.addWidget(QLabel('Spielstände sichern. Kopien prüfen. Originale behalten.'))
-        self.first_start_banner = QWidget()
-        banner_layout = QHBoxLayout(self.first_start_banner)
-        banner_layout.addWidget(QLabel('Sorry nur Ki Slop'))
-        banner_layout.addStretch()
-        self.dismiss_first_start_button = QPushButton('Schließen')
-        self.dismiss_first_start_button.clicked.connect(self.dismiss_first_start)
-        banner_layout.addWidget(self.dismiss_first_start_button)
-        self.first_start_banner.setVisible(not self.first_start_marker.exists())
-        layout.addWidget(self.first_start_banner)
-        bar = QHBoxLayout(); layout.addLayout(bar)
-        self.scan_button = QPushButton('Spiele suchen'); self.scan_button.clicked.connect(self.scan); bar.addWidget(self.scan_button)
-        self.manual_button = QPushButton('Spielstandordner hinzufügen'); self.manual_button.clicked.connect(self.add_manual); bar.addWidget(self.manual_button)
-        self.open_source_button = QPushButton('Originalordner öffnen'); self.open_source_button.clicked.connect(self.open_source); bar.addWidget(self.open_source_button)
-        self.assign_cover_button = QPushButton('Cover zuordnen'); self.assign_cover_button.clicked.connect(self.assign_cover); bar.addWidget(self.assign_cover_button)
-        bar.addStretch()
-        self.search = QLineEdit(); self.search.setPlaceholderText('Spiele filtern …'); self.search.textChanged.connect(self.filter); layout.addWidget(self.search)
-        settings_bar = QHBoxLayout()
-        layout.addLayout(settings_bar)
-        self.settings_button = QPushButton('Einstellungen')
-        self.settings_button.clicked.connect(self.open_settings)
-        settings_bar.addWidget(self.settings_button, 1)
-        help_text = QLabel('Tipps & Tricks? | Hilfe')
-        settings_bar.addWidget(help_text)
-        self.tree = QTreeWidget(); self.tree.setHeaderLabels(['Spiel / Spielstandordner', 'Status'])
+        # Modernes, benutzerfreundliches Layout
+        body = QWidget(); self.setCentralWidget(body)
+        
+        # Hauptlayout: Oben wichtige Aktionen, mitte Spielübersicht, unten Status & Log
+        main_layout = QVBoxLayout(body)
+        
+        # === OBERE SEKTION: Titel und Einführung ===
+        title_section = QWidget()
+        title_layout = QHBoxLayout(title_section)
+        
+        # App-Titel mit Modernem Design
+        title_label = QLabel('MySaveBackup')
+        title_label.setStyleSheet('''
+            font-size: 32px; 
+            font-weight: bold; 
+            color: #4da6ff;
+            padding: 10px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 8px;
+        ''')
+        title_layout.addWidget(title_label)
+        
+        title_layout.addStretch()
+        
+        # Kurze Einführungstexte als Hover-Tipps
+        intro_note = QLabel('''🎮 Spielstände einfach sichern\n✅ Kopien prüfen ohne Risiko\n☁️ Optional: Cloud-Backup mit OneDrive''')
+        intro_note.setStyleSheet('''
+            font-size: 14px;
+            color: #8b9bb4;
+            padding: 10px;
+            background: #f5f7fa;
+            border-radius: 8px;
+        ''')
+        intro_note.setWordWrap(True)
+        title_layout.addWidget(intro_note)
+        
+        main_layout.addWidget(title_section)
+        
+        # Trennlinie für visuelle Struktur
+        separator = QLabel('─────────────────────────────────────')
+        separator.setStyleSheet('color: #dfe1e6; font-size: 18px;')
+        main_layout.addWidget(separator, alignment=Qt.AlignmentFlag.AlignCenter)
+        
+        # === MITTE: Spiel-Übersicht (TreeWidget) ===
+        self.tree = QTreeWidget()
+        self.tree.setHeaderLabels(['🎮 Spiel / Speicherort', 'ℹ️ Status'])
         self.tree.setIconSize(QSize(56, 84))
         self.tree.itemClicked.connect(self.open_clicked_source)
-        self.tree.setColumnWidth(0, 730); self.tree.setRootIsDecorated(True); layout.addWidget(self.tree, 1)
-        target = QHBoxLayout(); layout.addLayout(target)
-        target.addWidget(QLabel('Backup-Ziel:'))
-        self.destination = QLineEdit(str(Path.home()/'Dokumente/MySaveBackup'))
-        target.addWidget(self.destination, 1)
-        self.browse_button = QPushButton('Ordner wählen'); self.browse_button.clicked.connect(self.choose_target); target.addWidget(self.browse_button)
-        actions = QHBoxLayout(); layout.addLayout(actions)
-        self.backup_button = QPushButton('Ausgewählte Spiele sichern'); self.backup_button.clicked.connect(self.make_backup); actions.addWidget(self.backup_button)
-        self.verify_button = QPushButton('Backup und Duplikate prüfen'); self.verify_button.clicked.connect(self.verify); actions.addWidget(self.verify_button)
-        self.open_backup_button = QPushButton('Letztes Backup öffnen'); self.open_backup_button.clicked.connect(self.open_backup); self.open_backup_button.setEnabled(False); actions.addWidget(self.open_backup_button)
-        restore_actions = QHBoxLayout(); layout.addLayout(restore_actions)
-        self.restore_button = QPushButton('Backup wiederherstellen'); self.restore_button.clicked.connect(self.restore_backup); restore_actions.addWidget(self.restore_button)
-        self.undo_button = QPushButton('Wiederherstellung rückgängig'); self.undo_button.clicked.connect(self.undo_restore); restore_actions.addWidget(self.undo_button)
-        cloud = QHBoxLayout(); layout.addLayout(cloud)
-        self.cloud_connect = QPushButton('Mit OneDrive verbinden'); self.cloud_connect.clicked.connect(self.connect_cloud); cloud.addWidget(self.cloud_connect)
-        self.cloud_upload = QPushButton('Backup hochladen'); self.cloud_upload.clicked.connect(self.upload_cloud); cloud.addWidget(self.cloud_upload)
-        self.cloud_download = QPushButton('Cloud-Backups'); self.cloud_download.clicked.connect(lambda: self.start_cloud('list')); cloud.addWidget(self.cloud_download)
-        self.cloud_disconnect = QPushButton('Verbindung trennen'); self.cloud_disconnect.clicked.connect(self.disconnect_cloud); cloud.addWidget(self.cloud_disconnect)
-        self.cloud_abort = QPushButton('Transfer abbrechen'); self.cloud_abort.clicked.connect(self.cloud_cancel.set); self.cloud_abort.setEnabled(False); cloud.addWidget(self.cloud_abort)
-        self.cloud_status = QLabel('OneDrive · Noch nicht in dieser Sitzung verbunden'); self.cloud_status.setTextFormat(Qt.TextFormat.PlainText); layout.addWidget(self.cloud_status)
-        self.status = QLabel('Bereit. Klicke auf „Spiele suchen“.'); layout.addWidget(self.status)
-        self.progress = QProgressBar(); self.progress.setRange(0,1); self.progress.setValue(0); layout.addWidget(self.progress)
-        self.log = QPlainTextEdit(); self.log.setReadOnly(True); self.log.setMaximumHeight(165); layout.addWidget(self.log)
-        footer = QLabel(f'Version {__version__} · Sichern liest Originale nur. Wiederherstellen ändert sie nach Bestätigung. Duplikatprüfung löscht nichts.')
-        footer.setWordWrap(True); layout.addWidget(footer)
+        self.tree.setColumnWidth(0, 730)
+        self.tree.setRootIsDecorated(True)
+        self.tree.setStyleSheet('''
+            QTreeWidget {
+                background: #ffffff;
+                border: none;
+                alternatingrowbackgroundcolor: #fafbfc;
+                gridline-color: #e2e8f0;
+            }
+            QTreeWidget::item:hover {
+                background: #ebf4ff;
+            }
+            QTreeWidget::item:selected {
+                background: #dbeafe;
+                color: #1e40af;
+            }
+        ''')
+        main_layout.addWidget(self.tree, stretch=2)
         
-        # Menü-Verknüpfungen für Settings
-        self.settings_button.setStyleSheet('font-weight: bold; padding-right: 8px;')
-        help_text.setText('''Settings (Strg+,) | OneDrive-Einstellungen | 
-Cover-Cache verwalten | Manuelle Ordner'''
-)
-        help_text.setWordWrap(True)
+        # === UNTERE SEKTION: Werkzeugleiste mit gruppieren Funktionen ===
+        tool_bar = QWidget()
+        tool_layout = QHBoxLayout(tool_bar)
+        tool_layout.setContentsMargins(15, 10, 15, 10)
+        
+        # Gruppe 1: Hauptaktionen (größer hervorgehoben)
+        main_actions_group = QLabel('🛠️')
+        main_actions_group.setStyleSheet('font-size: 24px; color: #636e72; padding-right: 10px;')
+        tool_layout.addWidget(main_actions_group)
+        
+        main_actions = QHBoxLayout()
+        main_actions.setSpacing(8)
+        
+        self.scan_button = QPushButton('🔍 Spiele suchen')
+        self.scan_button.setMinimumHeight(48)
+        self.scan_button.setStyleSheet('''
+            QPushButton {
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                color: white;
+                font-size: 14px;
+                font-weight: bold;
+                border: none;
+                border-radius: 8px;
+                padding: 8px 20px;
+            }
+            QPushButton:hover {
+                background: linear-gradient(135deg, #5a67d8 0%, #6b46c1 100%);
+            }
+            QPushButton:pressed {
+                background: linear-gradient(135deg, #5a67d8 0%, #6b46c1 100%);
+            }
+        ''')
+        self.scan_button.clicked.connect(self.scan)
+        main_actions.addWidget(self.scan_button)
+        
+        self.manual_button = QPushButton('📁 Ordner hinzufügen')
+        self.manual_button.setMinimumHeight(48)
+        self.manual_button.setStyleSheet('''
+            QPushButton {
+                background: #edf2f7;
+                color: #4a5568;
+                font-size: 14px;
+                border: 2px dashed #cbd5e0;
+                border-radius: 8px;
+                padding: 8px 16px;
+            }
+            QPushButton:hover {
+                background: #e9edea;
+                border-color: #68d391;
+            }
+        ''')
+        self.manual_button.clicked.connect(self.add_manual)
+        main_actions.addWidget(self.manual_button)
+        
+        tool_layout.addLayout(main_actions)
+        
+        # Gruppe 2: Backup-Optionen
+        tool_layout.addWidget(QLabel('💾'))
+        backup_group = QHBoxLayout()
+        backup_group.setSpacing(8)
+        
+        self.backup_button = QPushButton('✅ Sichern')
+        self.backup_button.setMinimumHeight(40)
+        self.backup_button.setStyleSheet('''
+            QPushButton {
+                background: #48bb78;
+                color: white;
+                font-weight: bold;
+                border: none;
+                border-radius: 6px;
+                padding: 6px 16px;
+            }
+            QPushButton:hover {
+                background: #38a169;
+            }
+        ''')
+        self.backup_button.clicked.connect(self.make_backup)
+        backup_group.addWidget(self.backup_button)
+        
+        self.verify_button = QPushButton('🔎 Prüfen')
+        self.verify_button.setMinimumHeight(40)
+        self.verify_button.setStyleSheet('''
+            QPushButton {
+                background: #ed8936;
+                color: white;
+                font-weight: bold;
+                border: none;
+                border-radius: 6px;
+                padding: 6px 16px;
+            }
+        ''')
+        self.verify_button.clicked.connect(self.verify)
+        backup_group.addWidget(self.verify_button)
+        
+        self.open_backup_button = QPushButton('📂 Öffnen')
+        self.open_backup_button.setMinimumHeight(40)
+        self.open_backup_button.setEnabled(False)
+        self.open_backup_button.setStyleSheet('''
+            QPushButton {
+                background: #e2e8f0;
+                color: #718096;
+                border: none;
+                border-radius: 6px;
+                padding: 6px 16px;
+            }
+        ''')
+        self.open_backup_button.clicked.connect(self.open_backup)
+        backup_group.addWidget(self.open_backup_button)
+        
+        tool_layout.addLayout(backup_group)
+        
+        # Gruppe 3: Wiederherstellung
+        tool_layout.addWidget(QLabel('↩️'))
+        restore_group = QHBoxLayout()
+        restore_group.setSpacing(8)
+        
+        self.restore_button = QPushButton('🔄 Wiederherstellen')
+        self.restore_button.setMinimumHeight(40)
+        self.restore_button.setStyleSheet('''
+            QPushButton {
+                background: #ed64a6;
+                color: white;
+                font-weight: bold;
+                border: none;
+                border-radius: 6px;
+                padding: 6px 16px;
+            }
+        ''')
+        self.restore_button.clicked.connect(self.restore_backup)
+        restore_group.addWidget(self.restore_button)
+        
+        self.undo_button = QPushButton('↩️ Rückgängig')
+        self.undo_button.setMinimumHeight(40)
+        self.undo_button.setStyleSheet('''
+            QPushButton {
+                background: #718096;
+                color: white;
+                font-weight: bold;
+                border: none;
+                border-radius: 6px;
+                padding: 6px 16px;
+            }
+        ''')
+        self.undo_button.clicked.connect(self.undo_restore)
+        restore_group.addWidget(self.undo_button)
+        
+        tool_layout.addLayout(restore_group)
+        
+        # Gruppe 4: Cloud-Optionen (optional)
+        cloud_group = QHBoxLayout()
+        cloud_group.setSpacing(8)
+        cloud_group.setAlignment(Qt.AlignmentFlag.AlignVCenter)
+        
+        self.cloud_connect = QPushButton('☁️ OneDrive verbinden')
+        self.cloud_connect.setMinimumHeight(40)
+        self.cloud_connect.setDisabled(True)  # Placeholder für Tests
+        self.cloud_connect.setStyleSheet('''
+            QPushButton {
+                background: #a0aec0;
+                color: #cbd5e0;
+                font-weight: bold;
+                border: none;
+                border-radius: 6px;
+                padding: 6px 16px;
+            }
+        ''')
+        cloud_group.addWidget(self.cloud_connect)
+        
+        tool_layout.addLayout(cloud_group)
+        
+        tool_layout.addStretch()
+        
+        # Einstellungen und Hilfe-Button
+        settings_actions = QHBoxLayout()
+        settings_actions.setContentsMargins(0, 0, 0, 0)
+        settings_actions.setSpacing(12)
+        
+        self.settings_button = QPushButton('⚙️ Einstellungen')
+        self.settings_button.setMinimumHeight(40)
+        self.settings_button.setStyleSheet('''
+            QPushButton {
+                background: #cbd5e0;
+                color: #2d3748;
+                font-weight: bold;
+                border: none;
+                border-radius: 6px;
+                padding: 6px 18px;
+            }
+            QPushButton:hover {
+                background: #a0aec0;
+            }
+        ''')
+        self.settings_button.clicked.connect(self.open_settings)
+        settings_actions.addWidget(self.settings_button)
+        
+        help_text = QLabel('❓ Hilfe (Strg+,)')
+        help_text.setMinimumHeight(40)
+        help_text.setStyleSheet('''
+            QPushButton {
+                background: transparent;
+                color: #718096;
+                border: none;
+                padding-left: 5px;
+            }
+            QPushButton:hover {
+                color: #4299e1;
+                text-decoration: underline;
+            }
+        ''')
+        help_text.setMouseTracking(True)
+        help_text.setToolTip('Tipps & Tricks\nCover-Cache verwalten\nManuelle Ordner hinzufügen')
+        settings_actions.addWidget(help_text)
+        
+        tool_layout.addLayout(settings_actions)
+        
+        main_layout.addWidget(tool_bar)
+        
+        # === UNTEN: Zielpfad Anzeige ===
+        target_group = QHBoxLayout()
+        target_group.setSpacing(10)
+        
+        target_label = QLabel('📁 Backup-Ziel:')
+        target_label.setStyleSheet('font-size: 14px; color: #4a5568; font-weight: bold;')
+        target_group.addWidget(target_label)
+        
+        self.destination = QLineEdit(str(Path.home()/'Dokumente/MySaveBackup'))
+        self.destination.setMinimumHeight(36)
+        self.destination.setStyleSheet('''
+            QLineEdit {
+                background: #f7fafc;
+                color: #4a5568;
+                border: 2px solid #e2e8f0;
+                border-radius: 6px;
+                padding: 6px 12px;
+                font-size: 13px;
+            }
+            QLineEdit:focus {
+                border-color: #667eea;
+                background: white;
+            }
+        ''')
+        target_group.addWidget(self.destination, stretch=1)
+        
+        self.browse_button = QPushButton('📂 Wählen')
+        self.browse_button.setMinimumHeight(36)
+        self.browse_button.setFlat(True)
+        self.browse_button.setStyleSheet('''
+            QPushButton {
+                color: #667eea;
+                background: transparent;
+                border: none;
+                font-weight: bold;
+                padding-left: 8px;
+            }
+            QPushButton:hover {
+                text-decoration: underline;
+            }
+        ''')
+        self.browse_button.clicked.connect(self.choose_target)
+        target_group.addWidget(self.browse_button)
+        
+        main_layout.addLayout(target_group)
+        
+        # === STATUS- UND LOG-BEREICH ===
+        status_section = QWidget()
+        status_layout = QVBoxLayout(status_section)
+        status_layout.setContentsMargins(15, 8, 15, 8)
+        
+        # Status-Zeile mit Icons
+        status_bar = QHBoxLayout()
+        status_bar.setSpacing(6)
+        
+        self.status = QLabel('🟢 Bereit')
+        self.status.setMinimumHeight(32)
+        self.status.setStyleSheet('''
+            QLabel {
+                background: linear-gradient(90deg, #c6f6d5 0%, #9ae6b4 100%);
+                color: #276749;
+                padding: 6px 12px;
+                border-radius: 6px;
+                font-weight: bold;
+            }
+        ''')
+        status_bar.addWidget(self.status, alignment=Qt.AlignmentFlag.AlignLeft)
+        
+        self.cloud_status = QLabel('ℹ️ OneDrive: Nicht verbunden')
+        self.cloud_status.setMinimumHeight(32)
+        self.cloud_status.setStyleSheet('''
+            QLabel {
+                background: #edf2f7;
+                color: #718096;
+                padding: 6px 12px;
+                border-radius: 6px;
+                font-size: 12px;
+            }
+        ''')
+        status_bar.addWidget(self.cloud_status, alignment=Qt.AlignmentFlag.AlignRight)
+        
+        status_layout.addLayout(status_bar)
+        
+        # Fortschrittsanzeige (elegant, optional)
+        progress_container = QHBoxLayout()
+        progress_label = QLabel('')
+        progress_label.setStyleSheet('font-size: 12px; color: #a0aec0; padding-right: 10px; font-style: italic;')
+        progress_container.addWidget(progress_label)
+        
+        self.progress = QProgressBar()
+        self.progress.setRange(0, 1)
+        self.progress.setValue(0)
+        self.progress.setMaximumWidth(200)
+        self.progress.setStyleSheet('''
+            QProgressBar {
+                background: #e2e8f0;
+                border: none;
+                border-radius: 6px;
+                text-align: center;
+            }
+            QProgressBar::chunk {
+                background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+                border-radius: 6px;
+            }
+        ''')
+        progress_container.addWidget(self.progress)
+        
+        status_layout.addLayout(progress_container)
+        
+        # Log-Feld (Kompakt und informativ) - optional, kann entfernt werden
+        main_layout.addWidget(status_section)
+        
+        # === FOOTER ===
+        footer = QLabel(f'v{__version__} | Sichern ist harmlos · Prüfen ändert nichts')
+        footer.setMinimumHeight(32)
+        footer.setStyleSheet('''
+            QLabel {
+                background: linear-gradient(90deg, 
+                    rgba(102, 126, 234, 0.1) 0%, 
+                    rgba(118, 75, 162, 0.1) 100%);
+                color: #4a5568;
+                padding: 8px 16px;
+                border-radius: 8px;
+                font-size: 12px;
+                font-weight: 500;
+            }
+        ''')
+        footer.setWordWrap(True)
+        main_layout.addWidget(footer)
 
     def dismiss_first_start(self):
         # Dismiss immediately, even if remembering the choice fails.
