@@ -346,24 +346,32 @@ class SettingsDialog(QDialog):
         )
         
         if answer == QMessageBox.StandardButton.Yes:
-            # Config-Dateien zurücksichern (falls vorhanden)
             import shutil
             
+            # Backup von bestehenden Daten erstellen (falls vorhanden)
+            backup_dir = self.config_dir / '.backup'
+            backup_dir.mkdir(exist_ok=True)
+            
+            existing_backup = False
             try:
-                backup_dir = self.config_dir / '.backup'
-                backup_dir.mkdir(exist_ok=True)
-                shutil.copy2(self.sources_file, backup_dir / 'manual-sources.json')
-                
+                if self.sources_file.exists():
+                    shutil.copy2(self.sources_file, backup_dir / 'manual-sources.json')
+                    existing_backup = True
+            except Exception as e:
+                print(f"Warnung beim Backup von Config: {e}")
+            
+            # Neue leere Liste schreiben
+            try:
                 with open(self.sources_file, 'w') as f:
                     json.dump([], f)
-                
-                QMessageBox.information(
-                    self, 'Rückgängig gemacht',
-                    'Manuelle Ordner wurden entfernt.\n'
-                    'Einstellungen sind zurückgesetzt.'
-                )
             except Exception as e:
-                QMessageBox.critical(self, 'Fehler', str(e))
+                QMessageBox.critical(self, 'Fehler', f'Konnte Config nicht schreiben:\n{e}')
+        else:
+            # Nutzer hat abgebrochen - nichts tun
+            pass
+        
+    except Exception as e:
+        QMessageBox.critical(self, 'Fehler beim Zurücksetzen', str(e))
 
 
 def main():
