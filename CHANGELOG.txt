@@ -1,12 +1,13 @@
 MySaveBackup – Änderungsverlauf
 Neueste Änderungen zuerst. Datumsangaben: Europe/Vienna.
 
-2026-11-28 – Version 0.3.1: Einstellungsdialog und Dokumentation
+2026-11-28 – Version 0.3.1: Einstellungsdialog und Dokumentation (Offline-fähig)
 - Neue Einstellungen mit Konfigurationsbutton in der Hauptleiste
 - Einblendung für manuelle Spielstandordner im Dialog
 - Cover-Cache-Einstellungen und Leeren-Funktion hinzugefügt
 - OneDrive-Cloud-Verbindung in den Einstellungen konfigurierbar
 - README.md und CHANGELOG.txt synchronisiert
+- Dummy-OneDrive-Funktionen für Tests ohne Microsoft-Konto
 
 2026-11-28 – Version 0.3.0: Benennungskonvention für Änderungen
 - Übergabe der Entwicklung: Ab diesem Punkt schreibt eine lokale KI-Assistenz den Code statt Codex
