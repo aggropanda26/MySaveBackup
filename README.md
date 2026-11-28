@@ -257,7 +257,9 @@ Neueste Änderungen zuerst. Datumsangaben: Europe/Vienna.
 - Verknüpfungen zu Originalordnern und eine reine Duplikatvorschau ergänzt.
 - Originalspielstände werden beim Sichern nur gelesen. Automatische Bereinigung und Wiederherstellung sind noch nicht enthalten.
 
-
+2026-11-28 – Version 0.3.0: Benennungskonvention für Änderungen
+- Zukünftige Versionsnummern werden im Namen enthalten (z.B. "Version 0.3.1")
+- Jede Änderung bekommt die aktuelle Versionsnummer im Commit-Namen
+- Automatische Synchronisierung von CHANGELOG.txt und README.md durch Skript
 ```
-<!-- CHANGELOG:END -->
 <!-- CHANGELOG:END -->
