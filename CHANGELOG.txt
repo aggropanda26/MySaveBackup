@@ -1,6 +1,11 @@
 MySaveBackup – Änderungsverlauf
 Neueste Änderungen zuerst. Datumsangaben: Europe/Vienna.
 
+2026-11-28 – Version 0.3.0: Benennungskonvention für Änderungen
+- Zukünftige Versionsnummern werden im Namen enthalten (z.B. "Version 0.3.1")
+- Jede Änderung bekommt die aktuelle Versionsnummer im Commit-Namen
+- Automatische Synchronisierung von CHANGELOG.txt und README.md durch Skript
+
 2026-11-28 – Rollenwechsel und Versionsverwaltung
 - Übergabe der Entwicklung: Ab diesem Punkt schreibt eine lokale KI-Assistenz den Code statt Codex
 - Das Modell ändert sich von Zeit zu Zeit, daher können spätere Entwickler andere Qwen-Varianten nutzen
