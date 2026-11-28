@@ -67,7 +67,7 @@ class Window(QMainWindow):
         self.setWindowIcon(QIcon(str(icon_path)))
         self.resize(1080, 760)
         self.games = []; self.worker = None; self.last_backup = None
-        self.config = Path(config_dir) if config_dir is not None else Path.home()/''.local/share'/'mysavebackup'
+        self.config = Path(config_dir) if config_dir is not None else Path.home() / '.local/share' / 'mysavebackup'
         self.first_start_marker = self.config/'first-start-dismissed'
         self.manual_file = self.config/'manual-sources.json'
         self.mode = ''
