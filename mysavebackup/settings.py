@@ -2,11 +2,12 @@
 
 from pathlib import Path
 import json
+from mysavebackup import __version__  # Für Fenstertitel
 from PySide6.QtCore import Qt, QStandardPaths
 from PySide6.QtGui import QFont, QAction, QKeySequence
 from PySide6.QtWidgets import (QDialog, QWidget, QVBoxLayout, QHBoxLayout, QLabel, 
                                QLineEdit, QPushButton, QCheckBox, QListWidget,
-                               QListWidgetItem, QGroupBox, QScrollArea, QMessageBox)
+                               QListWidgetItem, QGroupBox, QScrollArea, QMessageBox, QDialogButtonBox)
 
 from .core import discover
 
@@ -16,23 +17,33 @@ class SettingsDialog(QDialog):
     
     def __init__(self, config_dir, parent=None):
         super().__init__(parent)
-        self.setWindowTitle('Einstellungen')
+        self.setWindowTitle(f'Einstellungen (MySaveBackup v{__version__})')
         self.resize(700, 600)
-        self.config_dir = Path(config_dir) if config_dir else Path.home() / '.config/mysavebackup'
+        # Standard-Config unter .local/share verwenden
+        self.config_dir = Path(config_dir) if config_dir else Path.home() / '.local/share' / 'mysavebackup'
         
-        # Config-Dateien laden
+        # Config-Dateien laden (erstellen wenn nicht vorhanden)
         self.sources_file = self.config_dir / 'manual-sources.json'
         self.cover_overrides_file = self.config_dir / 'cover-ids.json'
+        
         try:
-            with open(self.sources_file) as f:
-                self.manual_sources = json.load(f)
-        except (OSError, json.JSONDecodeError):
+            if self.sources_file.exists():
+                with open(self.sources_file) as f:
+                    self.manual_sources = json.load(f)
+            else:
+                self.manual_sources = []
+        except (json.JSONDecodeError, Exception):
+            print(f"Warnung: {self.sources_file} nicht lesbar, leer initialisiert")
             self.manual_sources = []
         
         try:
-            with open(self.cover_overrides_file) as f:
-                self.cover_overrides = json.load(f)
-        except (OSError, json.JSONDecodeError):
+            if self.cover_overrides_file.exists():
+                with open(self.cover_overrides_file) as f:
+                    self.cover_overrides = json.load(f)
+            else:
+                self.cover_overrides = {}
+        except (json.JSONDecodeError, Exception):
+            print(f"Warnung: {self.cover_overrides_file} nicht lesbar")
             self.cover_overrides = {}
         
         # Widget bauen
