@@ -172,6 +172,58 @@ Qt-Referenz für die verwendeten Hintergrundaufgaben: https://doc.qt.io/qtforpyt
 
 `CHANGELOG.txt` wird bei jeder Installation und Aktualisierung nach `~/.local/share/mysavebackup/CHANGELOG.txt` kopiert. Sie ist die gemeinsame Quelle für den folgenden Verlauf. Nach Änderungen `python3 tools/sync_changelog.py` ausführen; `--check` prüft die Übereinstimmung ohne Dateien zu ändern.
 
+## Deinstallation
+
+MySaveBackup kann komplett entfernt werden. Deine **lokale Backup-Speicherung bleibt erhalten** - entferne nur die App-Konfiguration.
+
+### Schnell-Deinstallation (empfohlen)
+
+Wenn die App installiert wurde, kannst du den integrierten Deinstaller verwenden:
+
+```bash
+tools/uninstall.py
+# Oder direkt aus dem Repository:
+python3 tools/uninstall.py
+```
+
+Das Skript entfernt:
+- ✅ `~/.local/share/mysavebackup/` – App-Daten, Konfiguration, Icon
+- ✅ `~/.config/mysavebackup/` – Token (falls vorhanden), Cover-Cache Metadaten
+
+Beim Aufruf siehst du eine Bestätigung mit den entfernten Verzeichnissen. Nach Abschluss findest du **MySaveBackup** nicht mehr im Menü.
+
+### Manuelles Entfernen (Alternative)
+
+Falls das Skript nicht verfügbar ist, kannst du auch manuell löschen:
+
+```bash
+# App-Daten entfernen
+rm -rf ~/.local/share/mysavebackup
+
+# Config-Verzeichnis entfernen (optional)
+rm -rf ~/.config/mysavebackup
+
+# Menü-Shortcut entfernen (falls sichtbar)
+rm ~/.local/share/applications/mysavebackup.desktop
+```
+
+### Wichtige Hinweise
+
+⚠️ **Deine Backups bleiben erhalten!**  
+Die Deinstallation entfernt nur die App, nicht deine Sicherungsdaten. Wenn du `~/.config/mysavebackup` entfernst:
+
+- ✅ Lokale Spielstand-Backups sind noch intakt
+- ✅ MySaveBackup-Manifest-Dateien in deinen Backup-Zielen bleiben bestehen
+- ❌ OneDrive-Token (falls verbunden) werden gelöscht - Cloud-Backups nicht mehr verfügbar
+
+Wenn du Backups behalten und die App neu installieren möchtest, reicht es also nur `~/.local/share/mysavebackup` zu entfernen. Ein neuer Installations-Lauf kopiert dein Backup-Ziel wiederher.
+
+### Nach der Deinstallation
+
+- **App neu installieren:** Wie oben beschrieben mit `./install.sh`
+- **Bestehende Backups prüfen:** Öffne ein Terminal in deinen Backup-Verzeichnissen und prüfe die Ordnerstruktur
+- **OneDrive-Reverbinden:** Falls du OneDrive-Cloud verwendet hast, musst du beim nächsten Installationslauf wieder "Mit OneDrive verbinden" wählen
+
 <!-- CHANGELOG:START -->
 ```text
 MySaveBackup – Änderungsverlauf
