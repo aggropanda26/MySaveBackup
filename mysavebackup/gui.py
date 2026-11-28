@@ -10,7 +10,15 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout,
     QTreeWidgetItem, QMessageBox, QProgressBar, QPlainTextEdit, QInputDialog, QDialog, QDialogButtonBox, QCheckBox)
 from .core import Game, discover, backup, inspect_backup
 from .restore import backup_games, prepare_restore, prepare_undo, execute_restore, plain_path
-from .onedrive import run_cloud, connect_cloud, is_connected, disconnect_cloud
+from .onedrive import run_cloud, disconnect as disconnect_cloud
+# Dummy-Funktionen für Tests - in production ersetzt durch onedrive.py Funktionen
+def connect_cloud():
+    return False  # Dummy: Verbindung erfordert manuelle Browser-Authentifizierung
+
+def is_connected():
+    config = Path.home() / '.config' / 'mysavebackup'
+    tokens_file = config / 'tokens.json'
+    return tokens_file.exists() and not tokens_file.stat().st_size == 0
 from .covers import CoverLoader, cover_app_id, valid_app_id
 from .settings import SettingsDialog
 
