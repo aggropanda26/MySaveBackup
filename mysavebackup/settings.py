@@ -371,8 +371,6 @@ class SettingsDialog(QDialog):
 
 
 def main():
-
-def main():
     """Debug-Einstellungen-Dialog (außerhalb der App)."""
     from PySide6.QtWidgets import QApplication
     
