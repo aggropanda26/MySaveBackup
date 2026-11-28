@@ -12,6 +12,11 @@ Neueste Änderungen zuerst. Datumsangaben: Europe/Vienna.
 - Versionsnummer auf 0.2.0 erhöht (Minor-Version-Upgrade zur Verfolgung von Änderungsschritten)
 - CHANGELOG.txt ist die gemeinsame Quelle für Änderungsverlauf; README wird synchronisiert
 
+2026-11-28 – Hauptentwicklungsbranch main und AGENTS.md Regeln
+- Entwicklung erfolgt auf main, handover-work wurde zusammengeführt
+- AGENTS.md enthält neue Projektregeln: Versionskonformität, Testanforderungen, Push-Bestätigung
+- Alle Versionstests bestehen (2/2 in test_versions.py)
+
 2026-11-27 – OneDrive-Uploadfehler behoben
 - Upload-Sitzung ohne redundanten Dateinamen im Anfragekörper erstellen; die bisherige Kombination führte beim getesteten persönlichen OneDrive-Konto zu HTTP 400.
 - Eindeutigen Dateinamen im Zielpfad und Schutz vor Überschreiben beibehalten; Regressionstest ergänzt.
