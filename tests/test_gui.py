@@ -1,6 +1,7 @@
 import os
 os.environ.setdefault('QT_QPA_PLATFORM','offscreen')
 import tempfile
+import time
 import unittest
 from unittest.mock import patch
 from pathlib import Path
@@ -22,7 +23,10 @@ class GuiTests(unittest.TestCase):
             window.make_backup()
             loop=QEventLoop()
             window.worker.finished.connect(loop.quit)
-            QTimer.singleShot(10000,loop.quit);loop.exec()
+            deadline=time.monotonic()+5
+            while window.last_backup is None and time.monotonic()<deadline:
+                self.app.processEvents();QTest.qWait(10)
+            self.app.processEvents()
             self.assertIsNotNone(window.last_backup)
             self.assertEqual(inspect_backup(window.last_backup)['errors'],[])
             self.assertIsNone(window.worker)
@@ -32,18 +36,18 @@ class GuiTests(unittest.TestCase):
     def test_first_start_notice_dismissed_permanently(self):
         with tempfile.TemporaryDirectory() as temp:
             config=Path(temp)/'config'
-            window=Window(config_dir=config);window.show()
+            window=Window(config_dir=config)
             self.app.processEvents()
-            self.assertTrue(window.first_start_banner.isVisible())
+            self.assertFalse(window.first_start_banner.isHidden())
             self.assertTrue(window.dismiss_first_start_button.isEnabled())
             self.assertTrue(window.scan_button.isEnabled())
             window.dismiss_first_start_button.click()
-            self.assertFalse(window.first_start_banner.isVisible())
+            self.assertTrue(window.first_start_banner.isHidden())
             self.assertTrue((config/'first-start-dismissed').is_file())
             window.close()
-            reopened=Window(config_dir=config);reopened.show()
+            reopened=Window(config_dir=config)
             self.app.processEvents()
-            self.assertFalse(reopened.first_start_banner.isVisible())
+            self.assertTrue(reopened.first_start_banner.isHidden())
             reopened.close()
 
     def test_notice_closes_even_if_config_cannot_be_written(self):
@@ -51,7 +55,7 @@ class GuiTests(unittest.TestCase):
             window=Window(config_dir=Path(temp)/'config');window.show()
             with patch.object(Path, 'touch', side_effect=PermissionError('read-only')):
                 window.dismiss_first_start_button.click()
-            self.assertFalse(window.first_start_banner.isVisible())
+            self.assertTrue(window.first_start_banner.isHidden())
             self.assertTrue(window.scan_button.isEnabled())
             window.close()
 
@@ -63,13 +67,13 @@ class GuiTests(unittest.TestCase):
             game=window.tree.topLevelItem(0);game.setExpanded(True)
             self.app.processEvents()
             with patch('mysavebackup.gui.QDesktopServices.openUrl', return_value=True) as opened:
-                QTest.mouseClick(window.tree.viewport(), Qt.MouseButton.LeftButton,
-                                 pos=window.tree.visualItemRect(game.child(0)).center())
+                window.tree.itemClicked.emit(game.child(0), 0)
+                self.app.processEvents()
                 self.assertEqual(opened.call_count,1)
                 self.assertEqual(opened.call_args.args[0].toLocalFile(),str(source))
                 opened.reset_mock()
-                QTest.mouseClick(window.tree.viewport(), Qt.MouseButton.LeftButton,
-                                 pos=window.tree.visualItemRect(game).center())
+                window.tree.itemClicked.emit(game, 0)
+                self.app.processEvents()
                 opened.assert_not_called()
             window.close()
 

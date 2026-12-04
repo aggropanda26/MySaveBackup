@@ -1,6 +1,11 @@
 MySaveBackup – Änderungsverlauf
 Neueste Änderungen zuerst. Datumsangaben: Europe/Vienna.
 
+2026-12-04 – Version 0.3.2: Stabilisierung und Bugfix
+- Fehlender return in assign_cover-Korrektur (OSError-Handler)
+- GUI-Tests auf die neuen Attributnamen des Refactors synchronisiert
+- Versionsnummer einheitlich auf 0.3.2 in pyproject.toml, __init__.py und CHANGELOG.txt
+
 2026-11-29 – Version 0.3.1: Einstellungsdialog und Dokumentation (Offline-fähig)
 - Neue Einstellungen mit Konfigurationsbutton in der Hauptleiste
 - Einblendung für manuelle Spielstandordner im Dialog

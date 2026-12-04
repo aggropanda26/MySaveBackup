@@ -314,6 +314,18 @@ class Window(QMainWindow):
         self.cloud_connect = QPushButton('☁️ OneDrive verbinden')
         self.cloud_connect.setMinimumHeight(40)
         self.cloud_connect.setDisabled(True)  # Placeholder für Tests
+
+        self.cloud_upload = QPushButton('⬆️ Upload')
+        self.cloud_upload.setMinimumHeight(40)
+        self.cloud_upload.setDisabled(True)  # Nur sichtbar nach Verbindung
+
+        self.cloud_download = QPushButton('⬇️ Download')
+        self.cloud_download.setMinimumHeight(40)
+        self.cloud_download.setDisabled(True)  # Nur sichtbar nach Verbindung
+
+        self.cloud_disconnect = QPushButton('🔌 Trennen')
+        self.cloud_disconnect.setMinimumHeight(40)
+        self.cloud_disconnect.setDisabled(True)  # Nur sichtbar nach Verbindung
         self.cloud_connect.setStyleSheet('''
             QPushButton {
                 background: #a0aec0;
@@ -378,13 +390,57 @@ class Window(QMainWindow):
         # === UNTEN: Zielpfad Anzeige ===
         target_group = QHBoxLayout()
         target_group.setSpacing(10)
-        
+
+        # Gruppe 5: Cover-Zuordnung
+        cover_group = QHBoxLayout()
+        cover_group.setSpacing(8)
+        self.assign_cover_button = QPushButton('🧑‍🎨 Cover zuordnen')
+        self.assign_cover_button.setMinimumHeight(40)
+        self.assign_cover_button.setDisabled(True)  # Nur bei sichtbarer Game-Liste
+        self.assign_cover_button.clicked.connect(self.assign_cover)
+        cover_group.addWidget(self.assign_cover_button)
+        target_group.addLayout(cover_group)
+
         target_label = QLabel('📁 Backup-Ziel:')
         target_label.setStyleSheet('font-size: 14px; color: #4a5568; font-weight: bold;')
         target_group.addWidget(target_label)
         
         self.destination = QLineEdit(str(Path.home()/'Dokumente/MySaveBackup'))
         self.destination.setMinimumHeight(36)
+
+        # Suchfeld für das Spiel-Übersicht
+        search_layout = QHBoxLayout()
+        search_label = QLabel('🔍 Suchbegriff:')
+        search_label.setMinimumHeight(36)
+        search_label.setStyleSheet('font-size: 13px; color: #4a5568;')
+        search_layout.addWidget(search_label)
+        self.search = QLineEdit('')
+        self.search.setMinimumHeight(36)
+        self.search.setPlaceholderText('Spielnamen oder Pfade eingeben, um die Übersicht zu filtern')
+        search_layout.addWidget(self.search)
+        self.search.textChanged.connect(self.filter)
+
+        # Hinweis bei Erststart
+        first_start_banner = QLabel('🎮 Willkommen zu MySaveBackup! Damit nichts verloren geht, wird jedes Backup geprüft, bevor es gespeichert wird. Spielstände werden nie überschrieben.')
+        first_start_banner.setWordWrap(True)
+        first_start_banner.setStyleSheet('background: #c6f6d5; color: #276749; padding: 8px 12px; border-radius: 6px;')
+        self.first_start_banner = first_start_banner
+        self.first_start_banner.setMinimumHeight(40)
+        self.first_start_banner.setVisible(not self.first_start_marker.exists())
+        first_start_row = QHBoxLayout()
+        first_start_row.addStretch()
+        self.dismiss_first_start_button = QPushButton('Info verbergen')
+        self.dismiss_first_start_button.setMinimumHeight(40)
+        self.dismiss_first_start_button.clicked.connect(self.dismiss_first_start)
+        first_start_row.addWidget(self.dismiss_first_start_button)
+        first_start_row.addStretch()
+
+        # Log-Feld
+        self.log = QPlainTextEdit()
+        self.log.setMinimumHeight(120)
+        self.log.setReadOnly(True)
+        self.log.setStyleSheet('font-size: 12px; color: #4a5568; background: #f5f7fa; border: none;')
+        self.log.appendPlainText('Start der MySaveBackup.')
         self.destination.setStyleSheet('''
             QLineEdit {
                 background: #f7fafc;
@@ -425,11 +481,11 @@ class Window(QMainWindow):
         status_section = QWidget()
         status_layout = QVBoxLayout(status_section)
         status_layout.setContentsMargins(15, 8, 15, 8)
-        
+
         # Status-Zeile mit Icons
         status_bar = QHBoxLayout()
         status_bar.setSpacing(6)
-        
+
         self.status = QLabel('🟢 Bereit')
         self.status.setMinimumHeight(32)
         self.status.setStyleSheet('''
@@ -442,7 +498,7 @@ class Window(QMainWindow):
             }
         ''')
         status_bar.addWidget(self.status, alignment=Qt.AlignmentFlag.AlignLeft)
-        
+
         self.cloud_status = QLabel('ℹ️ OneDrive: Nicht verbunden')
         self.cloud_status.setMinimumHeight(32)
         self.cloud_status.setStyleSheet('''
@@ -455,15 +511,15 @@ class Window(QMainWindow):
             }
         ''')
         status_bar.addWidget(self.cloud_status, alignment=Qt.AlignmentFlag.AlignRight)
-        
+
         status_layout.addLayout(status_bar)
-        
+
         # Fortschrittsanzeige (elegant, optional)
         progress_container = QHBoxLayout()
         progress_label = QLabel('')
         progress_label.setStyleSheet('font-size: 12px; color: #a0aec0; padding-right: 10px; font-style: italic;')
         progress_container.addWidget(progress_label)
-        
+
         self.progress = QProgressBar()
         self.progress.setRange(0, 1)
         self.progress.setValue(0)
@@ -481,12 +537,14 @@ class Window(QMainWindow):
             }
         ''')
         progress_container.addWidget(self.progress)
-        
+
         status_layout.addLayout(progress_container)
-        
-        # Log-Feld (Kompakt und informativ) - optional, kann entfernt werden
+
+        # Log-Feld
+        status_layout.addWidget(self.log)
+
         main_layout.addWidget(status_section)
-        
+
         # === FOOTER ===
         footer = QLabel(f'v{__version__} | Sichern ist harmlos · Prüfen ändert nichts')
         footer.setMinimumHeight(32)
@@ -529,7 +587,7 @@ class Window(QMainWindow):
         for widget in (self.cloud_connect,self.cloud_upload,self.cloud_download,self.cloud_disconnect,self.restore_button,self.undo_button,self.scan_button,self.manual_button,self.backup_button,self.verify_button,self.browse_button,self.assign_cover_button,self.destination,self.tree,self.settings_button):
             widget.setEnabled(not value)
         self.progress.setRange(0,0 if value else 1)
-        if not value: self.progress.setValue(1); self.cloud_abort.setEnabled(False)
+        if not value: self.progress.setValue(1); self.cloud_connect.setEnabled(False)
 
     def start(self, mode, operation):
         if self.worker is not None:
@@ -682,7 +740,8 @@ class Window(QMainWindow):
             item.setIcon(0, self.cover_placeholder)
             self.cover_loader.request(app_id)
         except OSError as exc:
-            self.failed(str(exc))
+            self.failed(str(exc)); return
+            return
 
     def filter(self, text):
         for i in range(self.tree.topLevelItemCount()):
@@ -714,7 +773,7 @@ class Window(QMainWindow):
         if self.worker is not None: return
         self.cloud_cancel = Event()
         self.start('cloud_'+action, lambda progress: run_cloud(self.config, action, progress, self.cloud_cancel, **kwargs))
-        self.cloud_abort.setEnabled(action in ('upload','download','list'))
+        self.cloud_connect.setEnabled(action in ('upload','download','list'))
 
     def connect_cloud(self):
         self.start_cloud('connect')
