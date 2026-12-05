@@ -229,6 +229,11 @@ Wenn du Backups behalten und die App neu installieren möchtest, reicht es also 
 MySaveBackup – Änderungsverlauf
 Neueste Änderungen zuerst. Datumsangaben: Europe/Vienna.
 
+2026-12-05 – Version 0.4.2: Stabile Offscreen-GUI-Tests ohne Qt6-Segfault
+- tearDown in tests/test_gui.py schliesst Cover-Loader und Top-Level-Widgets sauber per deleteLater()
+- test_background_backup nutzt ein isoliertes temporäres Konfigurationsverzeichnis
+- Versionsnummer auf 0.4.2 in pyproject.toml, __init__.py und CHANGELOG.txt
+
 2026-12-05 – Version 0.4.1: Neon-Design exakt nach KI-Monitor-Vorlage
 - Keine weißen oder hellgrauen Flächen mehr im Neon-Design
 - Spiel-Übersicht (QTreeWidget): leuchtende Neon-Karte #17172d mit Cyan-Rand #00f5ff, Header #11152b mit Cyan-Schrift, ausgewählte Zeilen #1e293b mit Cyan-Akzent

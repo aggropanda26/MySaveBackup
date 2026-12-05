@@ -15,10 +15,22 @@ from mysavebackup.core import Game, inspect_backup
 class GuiTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls): cls.app=QApplication.instance() or QApplication([])
+    def tearDown(self):
+        for w in list(self.app.topLevelWidgets()):
+            try:
+                if hasattr(w, "cover_loader") and w.cover_loader is not None:
+                    w.cover_loader.close()
+                w.close()
+                w.deleteLater()
+            except Exception:
+                pass
+        self.app.processEvents()
+        self.app.sendPostedEvents(None, 0)
+        self.app.processEvents()
     def test_background_backup(self):
         with tempfile.TemporaryDirectory() as temp:
             base=Path(temp);source=base/'source';source.mkdir();(source/'slot.sav').write_text('progress')
-            window=Window();window.games=[Game('GUI Test',[source])];window.populate()
+            window=Window(config_dir=base/'config');window.games=[Game('GUI Test',[source])];window.populate()
             self.assertEqual(window.tree.topLevelItem(0).checkState(0),Qt.CheckState.Checked)
             window.destination.setText(str(base/'backups'))
             window.make_backup()
