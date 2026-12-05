@@ -1,6 +1,24 @@
 MySaveBackup – Änderungsverlauf
 Neueste Änderungen zuerst. Datumsangaben: Europe/Vienna.
 
+2026-12-05 – Version 0.4.1: Neon-Design exakt nach KI-Monitor-Vorlage
+- Keine weißen oder hellgrauen Flächen mehr im Neon-Design
+- Spiel-Übersicht (QTreeWidget): leuchtende Neon-Karte #17172d mit Cyan-Rand #00f5ff, Header #11152b mit Cyan-Schrift, ausgewählte Zeilen #1e293b mit Cyan-Akzent
+- Eingabefelder (Ziel, Suche) und Infobox (Einführung) mit dunklem Hintergrund #17172d, 1.5px solid #514078 (Fokus #00f5ff), abgerundete Ecken, helle Schrift #f3f0ff
+- Log-Feld und Footer-Leiste als leuchtende Neon-Karten mit Lime-Rand #42ff78 und gut lesbarer hellem Schrift
+- Alle Buttons im Neon-Modus: Hintergrund #11152b (Hover #17172d), 1.5px solid Neon-Rand (Cyan #00f5ff, Violett #da4bff, Magenta #ff45d4, Lime #42ff78, Orange #ffad42), border-radius 10px, helle Schrift
+- Klassisches Design bei Umschalten vollständig wiederhergestellt (Originals-Stylesheet bei Init gefangen)
+- Einstellungsdialog: Versionslabel jetzt dynamisch aus __version__ (war hart verdrahteter „Version: 0.3.0“)
+- Versionsnummer auf 0.4.1 in pyproject.toml, __init__.py und CHANGELOG.txt
+
+2026-12-04 – Version 0.4.0: Umsetzbares Design (Klassisch/Neon)
+- Umschaltbarer Design wie im KI-Monitor: „Klassisch“ oder „Neon“
+- Umschalt-Button oben neben dem Einstellungs-Button, umschaltet sofort und speichert
+- Design-Auswahl im Einstellungsdialog ergänzt
+- ui.json in der Konfigurationsdatei mit Theme, sicher geladen und atomisch gespeichert
+- Neongewählte exakt nach KI-Monitor-Palette (#080817/#11152b/#17172d/#514078/#00f5ff/#da4bff/#ff45d4/#42ff78/#ffad42/#f3f0ff)
+- Klassisch-Design unverändert
+
 2026-12-04 – Version 0.3.2: Stabilisierung und Bugfix
 - Fehlender return in assign_cover-Korrektur (OSError-Handler)
 - GUI-Tests auf die neuen Attributnamen des Refactors synchronisiert

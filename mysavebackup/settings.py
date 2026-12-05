@@ -7,9 +7,10 @@ from PySide6.QtCore import Qt, QStandardPaths
 from PySide6.QtGui import QFont, QAction, QKeySequence
 from PySide6.QtWidgets import (QDialog, QWidget, QVBoxLayout, QHBoxLayout, QLabel, 
                                QLineEdit, QPushButton, QCheckBox, QListWidget,
-                               QListWidgetItem, QGroupBox, QScrollArea, QMessageBox, QDialogButtonBox)
+                               QListWidgetItem, QGroupBox, QScrollArea, QMessageBox, QDialogButtonBox, QComboBox)
 
 from .core import discover
+from ._theming import THEME_CLASSIC, THEME_NEON
 
 
 class SettingsDialog(QDialog):
@@ -146,14 +147,33 @@ class SettingsDialog(QDialog):
         onedrive_layout.addWidget(self.disconnect_onedrive_btn)
         
         content_layout.addWidget(self.group_onedrive)
-        
-        # Vorherige Einstellungen (Information)
+
+        # Design-Auswahl (Klassisch / Neon)
+        self.group_theme = QGroupBox('Design')
+        theme_layout = QVBoxLayout(self.group_theme)
+        theme_layout.addWidget(QLabel('Übersicht:'))
+        self.theme_label = QLabel('☀ Klassisch')
+        theme_layout.addWidget(self.theme_label)
+        self.theme_combo = QComboBox()
+        self.theme_combo.addItems(['☀ Klassisch', '🎨 Neon'])
+        self.theme_combo.setCurrentIndex(0 if self._current_theme() == THEME_CLASSIC else 1)
+        theme_layout.addWidget(self.theme_combo)
+        self.theme_combo.currentTextChanged.connect(self._apply_theme)
+        theme_layout.addStretch()
+        theme_row = QHBoxLayout()
+        theme_row.addLayout(theme_layout)
+        theme_row.addStretch()
+        content_layout.addWidget(self.group_theme)
+
+        # Info (Version dynamisch aus __version__)
         self.group_info = QGroupBox('Info')
         info_layout = QVBoxLayout(self.group_info)
-        version_label = QLabel('Version: 0.3.0')
+        version_label = QLabel(f'Version: {__version__}')
         version_label.setWordWrap(True)
         info_layout.addWidget(version_label)
-        
+        # Versionlabel dynamisch aus __version__ (kein hart verdrahteter Text)
+        self.version_label = version_label
+
         # Buttons
         buttons_box = QDialogButtonBox(
             QDialogButtonBox.StandardButton.Close |
@@ -290,6 +310,39 @@ class SettingsDialog(QDialog):
             
             self.manual_list.takeItem(idx)
     
+    def _current_theme(self):
+        try:
+            theme = self.config_dir / 'ui.json'
+            if theme.exists():
+                import json
+                data = json.loads(theme.read_text())
+                if isinstance(data, dict):
+                    return data.get('theme')
+        except Exception:
+            pass
+        return THEME_CLASSIC
+
+    def _apply_theme(self, text):
+        theme = THEME_NEON if text == '🎨 Neon' else THEME_CLASSIC
+        from mysavebackup.gui import save_theme, Window
+        save_theme(self.config_dir, theme)
+        self.theme_label.setText('🎨 Neon' if theme == THEME_NEON else '☀ Klassisch')
+        self.theme_combo.setCurrentText('🎨 Neon' if theme == THEME_NEON else '☀ Klassisch')
+        target = self.parent()
+        if not isinstance(target, Window):
+            from PySide6.QtWidgets import QApplication
+            target = QApplication.activeWindow()
+            if not isinstance(target, Window):
+                # Dialog may be created without a parent/show; find the open window.
+                for widget in QApplication.topLevelWidgets():
+                    if isinstance(widget, Window):
+                        target = widget
+                        break
+        if isinstance(target, Window):
+            target.apply_theme(theme)
+            target.save_theme()
+            target.theme_button.setText('🎨 Neon' if theme == THEME_NEON else '☀ Klassisch')
+
     def _connect_onedrive(self):
         from .onedrive import connect_cloud, is_connected
         

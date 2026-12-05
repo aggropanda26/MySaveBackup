@@ -22,8 +22,48 @@ def is_connected():
     return tokens_file.exists() and not tokens_file.stat().st_size == 0
 from .covers import CoverLoader, cover_app_id, valid_app_id
 from .settings import SettingsDialog
+from ._theming import (NEON_ACCENT, NEON_ACCENT_LIME, NEON_CARD_BG, NEON_CARD_BG_2, NEON_BORDER,
+                      NEON_STYLE, CLASSIC_STYLESHEET, THEME_CLASSIC, THEME_NEON, NEON_TEXT,
+                      neon_widget_style_sheet, save_classic_stylesheets)
 
 PROJECT = Path(__file__).resolve().parent.parent
+
+UI_FILE = 'ui.json'
+
+
+def load_theme(config_dir):
+    """Load the persistent UI theme from ui.json, falling back to classic."""
+    try:
+        data = json.loads((config_dir / UI_FILE).read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return THEME_CLASSIC
+    if not isinstance(data, dict):
+        return THEME_CLASSIC
+    theme = data.get('theme')
+    if theme in (THEME_CLASSIC, THEME_NEON):
+        return theme
+    return THEME_CLASSIC
+
+
+def save_theme(config_dir, theme):
+    """Atomically persist the UI theme in ui.json."""
+    ui_file = config_dir / UI_FILE
+    try:
+        config_dir.mkdir(parents=True, exist_ok=True)
+        payload = json.dumps({'theme': theme}, ensure_ascii=False, indent=2)
+        temporary = ui_file.with_suffix('.tmp')
+        temporary.write_text(payload, encoding='utf-8')
+        temporary.replace(ui_file)
+    except OSError:
+        pass
+
+
+class Window(QMainWindow):
+    def __init__(self, config_dir=None):
+        super().__init__()
+        self.config = Path(config_dir) if config_dir is not None else Path.home() / '.local/share' / 'mysavebackup'
+        self.theme = load_theme(self.config)
+
 
 class Worker(QThread):
     result = Signal(object)
@@ -61,13 +101,16 @@ class RestoreDialog(QDialog):
 class Window(QMainWindow):
     def __init__(self, config_dir=None):
         super().__init__()
+        self.config = Path(config_dir) if config_dir is not None else Path.home() / '.local/share' / 'mysavebackup'
         self.setWindowTitle(f'MySaveBackup v{__version__} · Spielstände sichern')
+        self.theme = load_theme(self.config)
+        save_classic_stylesheets(self)
+        self.apply_theme(self.theme)
         icon_path = PROJECT/'assets/icon.png'
         if not icon_path.is_file(): icon_path = PROJECT/'icon.png'
         self.setWindowIcon(QIcon(str(icon_path)))
         self.resize(1080, 760)
         self.games = []; self.worker = None; self.last_backup = None
-        self.config = Path(config_dir) if config_dir is not None else Path.home() / '.local/share' / 'mysavebackup'
         self.first_start_marker = self.config/'first-start-dismissed'
         self.manual_file = self.config/'manual-sources.json'
         self.mode = ''
@@ -100,21 +143,21 @@ class Window(QMainWindow):
         # === OBERE SEKTION: Titel und Einführung ===
         title_section = QWidget()
         title_layout = QHBoxLayout(title_section)
-        
+
         # App-Titel mit Modernem Design
         title_label = QLabel('MySaveBackup')
         title_label.setStyleSheet('''
-            font-size: 32px; 
-            font-weight: bold; 
+            font-size: 32px;
+            font-weight: bold;
             color: #4da6ff;
             padding: 10px;
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             border-radius: 8px;
         ''')
         title_layout.addWidget(title_label)
-        
+
         title_layout.addStretch()
-        
+
         # Kurze Einführungstexte als Hover-Tipps
         intro_note = QLabel('''🎮 Spielstände einfach sichern\n✅ Kopien prüfen ohne Risiko\n☁️ Optional: Cloud-Backup mit OneDrive''')
         intro_note.setStyleSheet('''
@@ -126,14 +169,14 @@ class Window(QMainWindow):
         ''')
         intro_note.setWordWrap(True)
         title_layout.addWidget(intro_note)
-        
+
         main_layout.addWidget(title_section)
-        
+
         # Trennlinie für visuelle Struktur
         separator = QLabel('─────────────────────────────────────')
         separator.setStyleSheet('color: #dfe1e6; font-size: 18px;')
         main_layout.addWidget(separator, alignment=Qt.AlignmentFlag.AlignCenter)
-        
+
         # === MITTE: Spiel-Übersicht (TreeWidget) ===
         self.tree = QTreeWidget()
         self.tree.setHeaderLabels(['🎮 Spiel / Speicherort', 'ℹ️ Status'])
@@ -143,17 +186,18 @@ class Window(QMainWindow):
         self.tree.setRootIsDecorated(True)
         self.tree.setStyleSheet('''
             QTreeWidget {
-                background: #ffffff;
-                border: none;
-                alternatingrowbackgroundcolor: #fafbfc;
-                gridline-color: #e2e8f0;
+                background: ' + NEON_CARD_BG_2 + ';
+                border: 1.5px solid ' + NEON_ACCENT + ';
+                border-radius: 14px;
+                alternate-background-color: ' + NEON_CARD_BG + ';
+                gridline-color: ' + NEON_BORDER + ';
             }
             QTreeWidget::item:hover {
-                background: #ebf4ff;
+                background: #20283f;
             }
             QTreeWidget::item:selected {
-                background: #dbeafe;
-                color: #1e40af;
+                background: ' + NEON_CARD_BG + ';
+                color: ' + NEON_TEXT + ';
             }
         ''')
         main_layout.addWidget(self.tree, stretch=2)
@@ -346,7 +390,15 @@ class Window(QMainWindow):
         settings_actions = QHBoxLayout()
         settings_actions.setContentsMargins(0, 0, 0, 0)
         settings_actions.setSpacing(12)
-        
+
+        # Design-Umschalter (oben neben dem Einstellungs-Button)
+        theme_actions = QHBoxLayout()
+        theme_actions.setSpacing(8)
+        self.theme_button = QPushButton('☀ Klassisch')
+        self.theme_button.setMinimumHeight(40)
+        self.theme_button.clicked.connect(self.toggle_theme)
+        theme_actions.addWidget(self.theme_button)
+
         self.settings_button = QPushButton('⚙️ Einstellungen')
         self.settings_button.setMinimumHeight(40)
         self.settings_button.setStyleSheet('''
@@ -363,6 +415,7 @@ class Window(QMainWindow):
             }
         ''')
         self.settings_button.clicked.connect(self.open_settings)
+        settings_actions.addLayout(theme_actions)
         settings_actions.addWidget(self.settings_button)
         
         help_text = QLabel('❓ Hilfe (Strg+,)')
@@ -439,7 +492,7 @@ class Window(QMainWindow):
         self.log = QPlainTextEdit()
         self.log.setMinimumHeight(120)
         self.log.setReadOnly(True)
-        self.log.setStyleSheet('font-size: 12px; color: #4a5568; background: #f5f7fa; border: none;')
+        self.log.setStyleSheet('font-size: 12px; color: ' + NEON_TEXT + '; background: ' + NEON_CARD_BG + '; border: 1.5px solid ' + NEON_ACCENT_LIME + '; border-radius: 10px;')
         self.log.appendPlainText('Start der MySaveBackup.')
         self.destination.setStyleSheet('''
             QLineEdit {
@@ -563,6 +616,23 @@ class Window(QMainWindow):
         footer.setWordWrap(True)
         main_layout.addWidget(footer)
 
+    def apply_theme(self, theme):
+        """Apply the chosen UI theme (styling only, no persistence)."""
+        self.theme = theme
+        if theme == THEME_NEON:
+            self.setStyleSheet(NEON_STYLE)
+            for widget in self.findChildren(QWidget):
+                widget.setStyleSheet(neon_widget_style_sheet())
+        else:
+            self.setStyleSheet('')
+            for widget in self.findChildren(QWidget):
+                widget.setStyleSheet(CLASSIC_STYLESHEET)
+            save_classic_stylesheets(self)
+
+    def save_theme(self):
+        """Persist the current UI theme in ui.json."""
+        save_theme(self.config, self.theme)
+
     def dismiss_first_start(self):
         # Dismiss immediately, even if remembering the choice fails.
         self.first_start_banner.hide()
@@ -571,6 +641,13 @@ class Window(QMainWindow):
             self.first_start_marker.touch(exist_ok=True)
         except OSError:
             self.log.appendPlainText('Der Hinweis wurde geschlossen, konnte aber nicht dauerhaft ausgeblendet werden.')
+
+    def toggle_theme(self):
+        """Switch between classic and neon theme, applying and persisting it."""
+        self.apply_theme(THEME_NEON if self.theme == THEME_CLASSIC else THEME_CLASSIC)
+        self.theme_button.setText('🎨 Neon' if self.theme == THEME_NEON else '☀ Klassisch')
+        self.save_theme()
+        self.log.appendPlainText(f'UI-Theme auf {self.theme} umgestellt.')
 
     def open_settings(self):
         """Einstellungen-Dialog öffnen."""

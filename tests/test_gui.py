@@ -6,9 +6,10 @@ import unittest
 from unittest.mock import patch
 from pathlib import Path
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QComboBox
 from PySide6.QtCore import QEventLoop, QTimer, Qt
-from mysavebackup.gui import Window
+from mysavebackup.gui import Window, THEME_CLASSIC, THEME_NEON, UI_FILE, NEON_STYLE
+from mysavebackup.settings import THEME_CLASSIC as _THEME_CLASSIC, THEME_NEON as _THEME_NEON
 from mysavebackup.core import Game, inspect_backup
 
 class GuiTests(unittest.TestCase):
@@ -139,3 +140,44 @@ class GuiTests(unittest.TestCase):
                 QTimer.singleShot(5000,loop.quit);loop.exec()
             self.assertIn('Testkonto',window.cloud_status.text())
             self.assertTrue(window.cloud_upload.isEnabled());window.close()
+
+    def test_theme_switching_persistence_and_restore(self):
+        from mysavebackup.settings import SettingsDialog
+        with tempfile.TemporaryDirectory() as d:
+            config=Path(d)/'config'
+            window=Window(config_dir=config)
+            self.assertEqual(window.theme, _THEME_CLASSIC)
+            self.assertFalse((config/UI_FILE).exists())
+
+            self.assertTrue(window.theme_button.isEnabled())
+            window.theme_button.click()
+            self.app.processEvents()
+            self.assertEqual(window.theme, _THEME_NEON)
+            self.assertEqual(window.theme_button.text(),'🎨 Neon')
+            self.assertTrue((config/UI_FILE).is_file())
+            import json
+            saved=json.loads((config/UI_FILE).read_text())
+            self.assertEqual(saved,{'theme':_THEME_NEON})
+            self.assertEqual(window.styleSheet(),NEON_STYLE)
+
+            window.theme_button.click()
+            self.app.processEvents()
+            self.assertEqual(window.theme, _THEME_CLASSIC)
+            self.assertEqual(window.theme_button.text(),'☀ Klassisch')
+            self.assertEqual(json.loads((config/UI_FILE).read_text()),{'theme':_THEME_CLASSIC})
+
+            dialog=SettingsDialog(config)
+            self.app.processEvents()
+            self.assertIsInstance(dialog.theme_combo, QComboBox)
+            dialog.theme_combo.setCurrentText('🎨 Neon')
+            self.assertEqual(window.theme, _THEME_NEON)
+            self.assertEqual(json.loads((config/UI_FILE).read_text()),{'theme':_THEME_NEON})
+            dialog.theme_combo.setCurrentText('☀ Klassisch')
+            self.assertEqual(window.theme, _THEME_CLASSIC)
+            self.assertEqual(json.loads((config/UI_FILE).read_text()),{'theme':_THEME_CLASSIC})
+            self.assertEqual(window.styleSheet(),'')
+
+            reopened=Window(config_dir=config)
+            self.app.processEvents()
+            self.assertEqual(reopened.theme, _THEME_CLASSIC)
+            reopened.close()
